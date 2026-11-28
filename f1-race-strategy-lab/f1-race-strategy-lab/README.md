@@ -2,9 +2,15 @@
 
 A small web app that shows how pit stop timing changed the result of each Formula 1 race in 2025 and 2026. Created by kristina-v8.
 
-<img width="926" height="874" alt="Screenshot 2026-11-28 141432" src="https://github.com/user-attachments/assets/35b9c9f4-23d0-42f8-a2b7-b0f378974c43" />
-<img width="910" height="412" alt="Screenshot 2026-11-28 141636" src="https://github.com/user-attachments/assets/8c0bf93d-d70b-4bc8-a9e3-2998fb2ddf77" />
-<img width="925" height="692" alt="Screenshot 2026-11-28 141650" src="https://github.com/user-attachments/assets/b2ea0e7d-0d7b-4d7d-ba4f-6fadda56b11f" />
+
+```
+file:///C:/Users/User/Downloads/Telegram%20Desktop/f1-race-strategy-lab/f1-race-strategy-lab/index.html
+```
+
+<img width="926" height="874" alt="Screenshot 2026-11-28 141432" src="https://github.com/user-attachments/assets/0647a7a9-8cdb-44fc-b58e-0d74a7c5f56e" />
+<img width="910" height="412" alt="Screenshot 2026-11-28 141636" src="https://github.com/user-attachments/assets/b59ef3b5-3e96-4c45-9dbf-9004f92db9ef" />
+<img width="925" height="692" alt="Screenshot 2026-11-28 141650" src="https://github.com/user-attachments/assets/b8c037cb-a3ca-44b2-954e-84cc9c5ce01c" />
+
 
 
 ## What it shows
@@ -24,9 +30,9 @@ Results, pit stops and lap times come from the [Jolpica-F1 API](https://github.c
 
 To download the data again:
 
-```
-python3 scripts/fetch_data.py
-```
+
+`fetch_data.py`
+
 
 The script uses only the Python standard library. Jolpica allows 500 requests per hour without a key and this download needs about 600, so it takes around an hour and can be stopped and restarted. Please read Jolpica's terms of use before running it.
 
@@ -49,3 +55,4 @@ To check that the script still turns API answers into the stored format, run `py
 ## Disclaimer
 
 Unofficial project. It is not associated in any way with the Formula 1 companies. F1, FORMULA ONE, FORMULA 1, GRAND PRIX and related marks are trade marks of Formula One Licensing B.V.
+
