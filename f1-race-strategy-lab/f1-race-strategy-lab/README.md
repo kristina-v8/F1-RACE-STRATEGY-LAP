@@ -2,7 +2,10 @@
 
 A small web app that shows how pit stop timing changed the result of each Formula 1 race in 2025 and 2026. Created by kristina-v8.
 
-![Screenshot of the race trace](docs/screenshot.png)
+<img width="926" height="874" alt="Screenshot 2026-11-28 141432" src="https://github.com/user-attachments/assets/35b9c9f4-23d0-42f8-a2b7-b0f378974c43" />
+<img width="910" height="412" alt="Screenshot 2026-11-28 141636" src="https://github.com/user-attachments/assets/8c0bf93d-d70b-4bc8-a9e3-2998fb2ddf77" />
+<img width="925" height="692" alt="Screenshot 2026-11-28 141650" src="https://github.com/user-attachments/assets/b2ea0e7d-0d7b-4d7d-ba4f-6fadda56b11f" />
+
 
 ## What it shows
 
