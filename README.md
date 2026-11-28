@@ -1,4 +1,3 @@
-[fetch_data.py](https://github.com/user-attachments/files/35547487/fetch_data.py)[README.md](https://github.com/user-attachments/files/35547419/README.md)
 # Race Strategy Lab
 
 A small web app that shows how pit stop timing changed the result of each Formula 1 race in 2025 and 2026. Created by kristina-v8.
