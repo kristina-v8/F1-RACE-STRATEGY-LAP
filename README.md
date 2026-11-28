@@ -2,6 +2,7 @@
 
 A small web app that shows how pit stop timing changed the result of each Formula 1 race in 2025 and 2026. Created by kristina-v8.
 
+
 ```
 
 file:///C:/Users/User/Downloads/Telegram%20Desktop/f1-race-strategy-lab/f1-race-strategy-lab/index.html
