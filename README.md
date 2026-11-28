@@ -4,7 +4,7 @@ A small web app that shows how pit stop timing changed the result of each Formul
 
 
 ```
-file:///C:/Users/User/Downloads/Telegram%20Desktop/f1-race-strategy-lab/f1-race-strategy-lab/index.html
+
 ```
 
 <img width="926" height="874" alt="Screenshot 2026-11-28 141432" src="https://github.com/user-attachments/assets/0647a7a9-8cdb-44fc-b58e-0d74a7c5f56e" />
