@@ -28,7 +28,6 @@ To download the data again:
 
 ```
 fetch_data.py
-
 ```
 
 The script uses only the Python standard library. Jolpica allows 500 requests per hour without a key and this download needs about 600, so it takes around an hour and can be stopped and restarted. Please read Jolpica's terms of use before running it.
