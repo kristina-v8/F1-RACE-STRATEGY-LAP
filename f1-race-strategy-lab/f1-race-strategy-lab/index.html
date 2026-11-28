@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Race Strategy Lab</title>
+<meta name="description" content="How pit stop timing changed the order in each 2025 and 2026 Formula 1 race: undercuts, overcuts and stint pace. Unofficial student project.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d1d1f'/%3E%3Cpath d='M6 22 L12 12 L17 17 L26 8' fill='none' stroke='%23ff8000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f5f5f7; --card:#ffffff; --ink:#1d1d1f; --sub:#6e6e73; --line:#e5e5ea; --accent:#0071e3;
+  --good:#1a8f4a; --bad:#c9302c; --warn:#b26a00; --soft:#f0f0f3; --grid:#ececf0;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#000; --card:#1c1c1e; --ink:#f5f5f7; --sub:#98989f; --line:#2c2c2e; --accent:#2997ff;
+    --good:#30d158; --bad:#ff6961; --warn:#ffb340; --soft:#2c2c2e; --grid:#2a2a2d;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:30px;line-height:1.15;margin:0 0 6px;letter-spacing:-.02em;font-weight:700}
+h2{font-size:19px;margin:0 0 4px;letter-spacing:-.01em;font-weight:650}
+.lede{color:var(--sub);margin:0 0 20px;max-width:760px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+.seg{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--ink);font:inherit;font-weight:550;padding:6px 16px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 12px;max-width:100%}
+.card{background:var(--card);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.sub{color:var(--sub);font-size:13.5px;margin:0 0 12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border-radius:16px;padding:14px 16px}
+.stat .k{color:var(--sub);font-size:12.5px}
+.stat .v{font-size:22px;font-weight:650;letter-spacing:-.01em}
+.stat .n{color:var(--sub);font-size:12.5px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:3px 10px 3px 8px;font:inherit;font-size:13px;cursor:pointer}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chip[aria-pressed="true"]{border-color:var(--ink);background:var(--soft)}
+.chip.dnf{opacity:.6}
+.battle{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;padding:12px 0;border-top:1px solid var(--line)}
+.battle:first-child{border-top:0}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.badge.good{color:var(--good)} .badge.bad{color:var(--bad)} .badge.mid{color:var(--warn)}
+.bt{font-weight:600}
+.bm{color:var(--sub);font-size:13.5px;grid-column:2}
+.tabs{display:flex;gap:4px;margin:0 0 16px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;font:inherit;font-weight:600;color:var(--sub);padding:10px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--sub);font-weight:550;font-size:12.5px;border-top:0}
+.scroll{overflow-x:auto}
+label.chk{display:inline-flex;align-items:center;gap:6px;color:var(--sub);font-size:13.5px}
+.note{font-size:13px;color:var(--sub);max-width:820px}
+.note b{color:var(--ink);font-weight:600}
+details{margin-top:8px} summary{cursor:pointer;font-weight:600}
+.hidden{display:none}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12.5px;padding:5px 9px;border-radius:8px;white-space:nowrap;z-index:5}
+.rel{position:relative}
+footer{margin-top:28px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.about{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:550;font-size:14px;padding:7px 14px;border-radius:999px;cursor:pointer}
+.about:hover{border-color:var(--ink)}
+dialog{border:0;border-radius:20px;padding:0;max-width:560px;width:calc(100% - 32px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg{padding:24px}
+.dlg h2{font-size:21px;margin:0 0 12px}
+.dlg p{margin:0 0 12px;font-size:14.5px}
+.dlg a{color:var(--accent)}
+.dlg .fine{color:var(--sub);font-size:12.5px}
+.dlg button.close{margin-top:6px;border:0;background:var(--ink);color:var(--bg);font:inherit;font-weight:600;padding:9px 20px;border-radius:999px;cursor:pointer}
+.credit{margin-top:14px}
+@media (max-width:600px){h1{font-size:25px}.card{padding:14px;border-radius:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Race Strategy Lab</h1>
+      <p class="lede">How pit stop timing changed the order in each 2025 and 2026 Formula 1 race: who gained places by stopping early or late, and how lap times moved during each stint.</p>
+    </div>
+    <button class="about" id="aboutBtn" type="button">About &amp; credits</button>
+  </div>
+
+  <div class="bar">
+    <div class="seg" id="seasonSeg" role="group" aria-label="Season"></div>
+    <select id="raceSel" aria-label="Race"></select>
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tabRace" aria-selected="true">Race</button>
+    <button role="tab" id="tabSeason" aria-selected="false">Season</button>
+  </div>
+
+  <section id="paneRace">
+    <div class="stats" id="stats"></div>
+
+    <div class="card">
+      <h2>Race trace</h2>
+      <p class="sub">Each line is one driver's position at the end of every lap. Dots mark pit stops. Click a driver to follow them and to see their pace below.</p>
+      <div class="rel"><svg id="trace" role="img" aria-label="Position by lap for every driver"></svg><div class="tip hidden" id="tip"></div></div>
+      <div class="legend" id="legend"></div>
+    </div>
+
+    <div class="card">
+      <h2>Undercut and overcut battles</h2>
+      <p class="sub">An undercut is stopping before the car ahead so that fresh tyres and a clear track gain time. An overcut is staying out longer and coming out ahead. Only pairs of cars running next to each other are counted.</p>
+      <div class="bar" style="margin-bottom:6px"><label class="chk"><input type="checkbox" id="onlyClean"> Hide battles affected by a likely safety car</label></div>
+      <div id="battles"></div>
+    </div>
+
+    <div class="card">
+      <h2>Stint pace</h2>
+      <p class="sub">Lap times between stops. The trend line shows whether laps got slower or faster during the stint. This is an estimate: it mixes tyre wear with the car getting lighter as fuel burns, and it has no tyre compound data.</p>
+      <div class="bar">
+        <select id="drvA" aria-label="Driver"></select>
+        <select id="drvB" aria-label="Compare with"></select>
+      </div>
+      <div class="rel"><svg id="pace" role="img" aria-label="Lap times by lap"></svg></div>
+      <div class="scroll"><table id="stintTable"></table></div>
+    </div>
+  </section>
+
+  <section id="paneSeason" class="hidden">
+    <div class="card">
+      <h2>Team pit strategy summary</h2>
+      <p class="sub" id="seasonSub"></p>
+      <div class="scroll"><table id="teamTable"></table></div>
+    </div>
+    <div class="card">
+      <h2>Lap time trend within stints, by race</h2>
+      <p class="sub">Median change in lap time per lap across all clean stints in a race. Higher means laps got slower faster. Not a clean measure of tyre wear, see the notes below.</p>
+      <svg id="wearBars" role="img" aria-label="Median stint lap time trend by race"></svg>
+    </div>
+  </section>
+
+  <footer class="note">
+    <details>
+      <summary>How this works and what it cannot tell you</summary>
+      <p><b>Data.</b> Race results, pit stops and lap times come from the Jolpica-F1 API (an open Ergast-compatible database), fetched on <span id="fetched"></span>. Pit stop time is the whole time in the pit lane, not the time the car stood still.</p>
+      <p><b>Battles.</b> For each stop, the app finds the car directly ahead (or behind) on the previous lap. If the other car stops within five laps, it compares their positions two laps after both have stopped. Safety cars, slow stops and traffic can create or hide an undercut, so each battle carries a confidence label. Races with red flags or heavy rain can give odd results.</p>
+      <p><b>Stint pace.</b> The first lap, the lap into the pits, the lap out of the pits, safety car laps and very slow laps are removed. A straight line is fitted to the remaining laps. There is no tyre compound in this data, so stints are numbered, not named. The adjusted figure adds back an assumed 0.03 seconds per lap for fuel burn. That number is an assumption, not a measurement.</p>
+    </details>
+    <p class="credit">Created by kristina-v8. Data: <a href="https://github.com/jolpica/jolpica-f1" target="_blank" rel="noopener">Jolpica-F1</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. Unofficial, not associated with Formula 1.</p>
+  </footer>
+
+  <dialog id="aboutDlg" aria-labelledby="aboutTitle">
+    <div class="dlg">
+      <h2 id="aboutTitle">About this project</h2>
+      <p>Race Strategy Lab was created by <b>kristina-v8</b>. It shows how pit stop timing affected each Formula 1 race in 2025 and 2026.</p>
+      <p><b>Data.</b> Results, pit stops and lap times come from the <a href="https://github.com/jolpica/jolpica-f1" target="_blank" rel="noopener">Jolpica-F1 API</a>, an open Formula 1 database. The data is licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. It was fetched on <span id="fetched2"></span>.</p>
+      <p><b>FastF1.</b> The project was inspired by <a href="https://docs.fastf1.dev" target="_blank" rel="noopener">FastF1</a>, the Python package for Formula 1 data. FastF1 also gets its results and schedules from Jolpica. This app does not use FastF1's own timing feed, so it has no tyre compounds or telemetry.</p>
+      <p id="repoLine" class="hidden"><b>Source code.</b> <a id="repoLink" href="#" target="_blank" rel="noopener"></a></p>
+      <p class="fine">Unofficial project. Not associated in any way with the Formula 1 companies. F1, FORMULA ONE, FORMULA 1, GRAND PRIX and related marks are trade marks of Formula One Licensing B.V.</p>
+      <button class="close" type="button" id="aboutClose">Close</button>
+    </div>
+  </dialog>
+</div>
+
+<script src="data/races.js"></script>
+<script>
+const DATA = (window.F1_STRATEGY_DATA && window.F1_STRATEGY_DATA.races) || [];
+const FETCHED = (window.F1_STRATEGY_DATA && window.F1_STRATEGY_DATA.fetched) || "unknown date";
+const REPO_URL = "";   // set to the GitHub repository address once it exists
+
+/* ---------- analysis (pure functions) ---------- */
+const WINDOW = 5, MAX_GAP = 20000, EVAL_AFTER = 2, FUEL_ALLOW = 0.03;
+
+function median(a){ if(!a.length) return null; const s=[...a].sort((x,y)=>x-y), m=s.length>>1; return s.length%2? s[m] : (s[m-1]+s[m])/2; }
+function nz(x){ return x==null || Number.isNaN(x) ? null : x; }
+
+function prep(race){
+  const R = { race, drivers:{}, order:[] };
+  let nLaps = 0;
+  for(const d of Object.keys(race.lapT)) nLaps = Math.max(nLaps, race.lapT[d].length);
+  R.nLaps = nLaps;
+  for(const r of race.results){
+    const [id, code, team, teamName, grid, pos, posText, status, laps, points, fl] = r;
+    const lt = (race.lapT[id]||[]).map(nz), lp = (race.lapP[id]||[]).map(nz);
+    const cum = []; let s = 0, ok = true;
+    for(let i=0;i<nLaps;i++){ if(lt[i]==null) ok=false; s += (lt[i]||0); cum.push(ok? s : null); }
+    const pits = race.pits.filter(p=>p[0]===id).map(p=>({lap:p[1],stop:p[2],dur:p[3]})).sort((a,b)=>a.lap-b.lap);
+    R.drivers[id] = { id, code: code||id.slice(0,3).toUpperCase(), team, teamName, grid, pos, posText, status, lapsDone:laps, points, lt, lp, cum, pits };
+    R.order.push(id);
+  }
+  R.order.sort((a,b)=>(R.drivers[a].pos||99)-(R.drivers[b].pos||99));
+  // field median per lap and safety car flags
+  const fm = [];
+  for(let i=0;i<nLaps;i++){
+    const v = []; for(const id of R.order){ const t=R.drivers[id].lt[i]; if(t!=null) v.push(t); }
+    fm.push(v.length>=5? median(v) : null);
+  }
+  const ref = median(fm.slice(1).filter(x=>x!=null)) || 1;
+  R.sc = fm.map((m,i)=> i>0 && m!=null && m/ref > 1.25);
+  // laps right after a flagged lap are usually still slow (restart)
+  R.scNear = R.sc.map((f,i)=> f || (i>0 && R.sc[i-1]));
+  R.fm = fm;
+  return R;
+}
+const posAt = (D,lap)=> D.lp[lap-1]; // lap is 1-based
+
+function battles(R){
+  const out = [];
+  const ids = R.order;
+  const behind = (lap,p)=> ids.find(id=> posAt(R.drivers[id],lap)===p);
+  for(const xid of ids){
+    const X = R.drivers[xid];
+    for(const st of X.pits){
+      const L = st.lap;
+      if(L<=2) continue;
+      const px = posAt(X,L-1);
+      if(px==null) continue;
+      // undercut attempt: X is the chaser, car ahead stops later
+      // overcut / defence: X is the leader, car behind stops later
+      for(const role of ['chaser','leader']){
+        const oid = behind(L-1, role==='chaser'? px-1 : px+1);
+        if(!oid) continue;
+        const O = R.drivers[oid];
+        const later = O.pits.find(p=>p.lap>L && p.lap<=L+WINDOW);
+        if(!later) continue;
+        // other car must not have stopped in the previous laps (already on a different cycle)
+        if(O.pits.some(p=>p.lap<=L && p.lap>L-WINDOW)) continue;
+        const C = role==='chaser'? X : O, F = role==='chaser'? O : X;
+        const firstLap = L, secondLap = later.lap;
+        const E = secondLap + EVAL_AFTER;
+        const pcE = posAt(C,E), pfE = posAt(F,E);
+        if(pcE==null || pfE==null || E>R.nLaps) continue;
+        const gap0 = (C.cum[L-2]!=null && F.cum[L-2]!=null)? C.cum[L-2]-F.cum[L-2] : null;
+        if(gap0==null || gap0>MAX_GAP) continue;
+        const gapE = (C.cum[E-1]!=null && F.cum[E-1]!=null)? C.cum[E-1]-F.cum[E-1] : null;
+        let sc=false; for(let l=L-1;l<=E;l++) if(R.scNear[l-1]) sc=true;
+        const chaserAhead = pcE < pfE;
+        const kind = role==='chaser'? 'undercut' : 'overcut';
+        const chaserWins = chaserAhead;
+        const conf = sc? 'low' : (gap0<=10000? 'high':'medium');
+        out.push({
+          kind, chaser:C.id, leader:F.id, firstStopper:X.id,
+          firstLap, secondLap, evalLap:E,
+          posBefore:{c:posAt(C,L-1), f:posAt(F,L-1)}, posAfter:{c:pcE, f:pfE},
+          gap0, gapE, chaserWins, conf, sc,
+          durFirst: st.dur, durSecond: later.dur
+        });
+      }
+    }
+  }
+  out.sort((a,b)=>a.firstLap-b.firstLap);
+  return out;
+}
+
+function lineFit(xs,ys){
+  const n=xs.length; if(n<2) return null;
+  const mx=xs.reduce((a,b)=>a+b,0)/n, my=ys.reduce((a,b)=>a+b,0)/n;
+  let sxx=0,sxy=0; for(let i=0;i<n;i++){ sxx+=(xs[i]-mx)**2; sxy+=(xs[i]-mx)*(ys[i]-my); }
+  if(sxx===0) return null;
+  const b=sxy/sxx; return { slope:b, icpt:my-b*mx };
+}
+
+function stints(R,id){
+  const D = R.drivers[id];
+  const n = Math.max(D.lapsDone||0, D.lt.filter(x=>x!=null).length);
+  const stops = D.pits.map(p=>p.lap);
+  const bounds = [];
+  let start = 1;
+  for(const s of stops){ bounds.push([start,s]); start = s+1; }
+  bounds.push([start, Math.min(n, R.nLaps)]);
+  return bounds.map(([a,b],i)=>{
+    const lo = i===0? 2 : a+1;                         // skip lap 1 and out-laps
+    const hi = i===stops.length? b : b-1;              // skip in-laps
+    const laps=[];
+    for(let l=lo;l<=hi;l++){ const t=D.lt[l-1]; if(t!=null && !R.scNear[l-1]) laps.push([l,t/1000]); }
+    let clean = laps;
+    if(laps.length>=5){
+      const m = median(laps.map(x=>x[1]));
+      clean = laps.filter(x=>x[1] <= m*1.05);
+    }
+    const fit = clean.length>=8? lineFit(clean.map(x=>x[0]), clean.map(x=>x[1])) : null;
+    return { index:i+1, from:a, to:b, laps:b-a+1, clean, fit,
+             avg: clean.length? clean.reduce((s,x)=>s+x[1],0)/clean.length : null };
+  });
+}
+
+/* ---------- display helpers ---------- */
+const TEAM_COLOR = { mclaren:'#ff8000', ferrari:'#e10600', red_bull:'#3671c6', mercedes:'#00a69c', aston_martin:'#229971', alpine:'#2293d1',
+  haas:'#8a8f98', rb:'#6692ff', racing_bulls:'#6692ff', williams:'#0a6cf0', sauber:'#2bbf3a', audi:'#b0262e', cadillac:'#c9a227' };
+function teamColor(id){ if(TEAM_COLOR[id]) return TEAM_COLOR[id]; let h=0; for(const c of id) h=(h*31+c.charCodeAt(0))%360; return `hsl(${h} 55% 45%)`; }
+function pretty(id){ return id.split('_').map(w=>w[0].toUpperCase()+w.slice(1)).join(' '); }
+function fmtT(ms){ if(ms==null) return '–'; const s=ms/1000; return s>=60? `${Math.floor(s/60)}:${(s%60).toFixed(3).padStart(6,'0')}` : s.toFixed(3); }
+function fmtG(ms){ return ms==null? '–' : (ms/1000).toFixed(1)+' s'; }
+function el(tag, attrs={}, kids=[]){
+  const e = document.createElementNS(tag==='svg'||SVGTAGS.has(tag)? 'http://www.w3.org/2000/svg':'http://www.w3.org/1999/xhtml', tag);
+  for(const k in attrs){ if(attrs[k]!=null) e.setAttribute(k, attrs[k]); }
+  for(const c of [].concat(kids)) e.append(c);
+  return e;
+}
+const SVGTAGS = new Set(['g','path','line','circle','rect','text','title','polyline']);
+function clear(n){ while(n.firstChild) n.removeChild(n.firstChild); }
+const css = v=> getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+/* ---------- state ---------- */
+const state = { season:null, key:null, R:null, bat:null, focus:null, a:null, b:'', tab:'race' };
+const races = DATA.slice().sort((x,y)=> x.season-y.season || x.round-y.round);
+const seasons = [...new Set(races.map(r=>r.season))].sort();
+const cache = {};
+function load(race){ const k=race.season+'_'+race.round; if(!cache[k]){ const R=prep(race); cache[k]={R, bat:battles(R)}; } return cache[k]; }
+
+function init(){
+  document.getElementById('fetched').textContent = FETCHED;
+  document.getElementById('fetched2').textContent = FETCHED;
+  if(REPO_URL){ const a=document.getElementById('repoLink'); a.href=REPO_URL; a.textContent=REPO_URL; document.getElementById('repoLine').classList.remove('hidden'); }
+  const dlg=document.getElementById('aboutDlg');
+  document.getElementById('aboutBtn').onclick=()=> dlg.showModal();
+  document.getElementById('aboutClose').onclick=()=> dlg.close();
+  dlg.addEventListener('click', e=>{ if(e.target===dlg) dlg.close(); });
+  const seg = document.getElementById('seasonSeg');
+  seasons.slice().reverse().forEach(s=>{
+    const b=document.createElement('button'); b.textContent=s; b.dataset.s=s; b.onclick=()=>setSeason(s); seg.append(b);
+  });
+  document.getElementById('raceSel').onchange = e=> setRace(e.target.value);
+  document.getElementById('tabRace').onclick = ()=> setTab('race');
+  document.getElementById('tabSeason').onclick = ()=> setTab('season');
+  document.getElementById('onlyClean').onchange = ()=> renderBattles();
+  document.getElementById('drvA').onchange = e=>{ state.a=e.target.value; renderPace(); renderLegend(); };
+  document.getElementById('drvB').onchange = e=>{ state.b=e.target.value; renderPace(); };
+  window.addEventListener('resize', ()=>{ renderTrace(); renderPace(); if(state.tab==='season') renderSeason(); });
+  const latest = seasons[seasons.length-1];
+  setSeason(latest);
+}
+function setTab(t){
+  state.tab=t;
+  document.getElementById('paneRace').classList.toggle('hidden', t!=='race');
+  document.getElementById('paneSeason').classList.toggle('hidden', t!=='season');
+  document.getElementById('tabRace').setAttribute('aria-selected', t==='race');
+  document.getElementById('tabSeason').setAttribute('aria-selected', t==='season');
+  if(t==='season') renderSeason(); else { renderTrace(); renderPace(); }
+}
+function setSeason(s){
+  state.season=s;
+  document.querySelectorAll('#seasonSeg button').forEach(b=>b.setAttribute('aria-pressed', String(Number(b.dataset.s)===s)));
+  const sel=document.getElementById('raceSel'); clear(sel);
+  const list = races.filter(r=>r.season===s);
+  list.forEach(r=>{ const o=document.createElement('option'); o.value=r.season+'_'+r.round; o.textContent=`Round ${r.round}: ${r.name}`; sel.append(o); });
+  const keep = list.find(r=>r.season+'_'+r.round===state.key);
+  setRace(keep? state.key : (list.length? list[list.length-1].season+'_'+list[list.length-1].round : null));
+  if(state.tab==='season') renderSeason();
+}
+function setRace(key){
+  if(!key) return;
+  state.key=key;
+  document.getElementById('raceSel').value=key;
+  const race = races.find(r=>r.season+'_'+r.round===key);
+  const {R,bat} = load(race); state.R=R; state.bat=bat;
+  state.focus=null; state.a=R.order[0]; state.b='';
+  renderStats(); renderTrace(); renderLegend(); renderBattles(); renderDrivers(); renderPace();
+}
+
+/* ---------- race tab ---------- */
+function renderStats(){
+  const {R,bat}=state, race=R.race, w=R.drivers[R.order[0]];
+  const stops = race.pits.length, runners = R.order.filter(id=>R.drivers[id].lapsDone>0).length;
+  const good = bat.filter(b=>b.conf!=='low');
+  const uc = good.filter(b=>b.kind==='undercut'), ucw = uc.filter(b=>b.chaserWins).length;
+  const items = [
+    ['Winner', w.code, w.teamName],
+    ['Laps', String(R.nLaps), race.circuit],
+    ['Pit stops', String(stops), (stops/Math.max(1,runners)).toFixed(1)+' per car'],
+    ['Undercuts that worked', uc.length? `${ucw} of ${uc.length}`:'–', 'excluding safety car laps'],
+    ['Likely safety car laps', String(R.sc.filter(Boolean).length), 'from lap time jumps']
+  ];
+  const box=document.getElementById('stats'); clear(box);
+  for(const [k,v,n] of items){
+    const d=document.createElement('div'); d.className='stat';
+    d.innerHTML=`<div class="k"></div><div class="v"></div><div class="n"></div>`;
+    d.children[0].textContent=k; d.children[1].textContent=v; d.children[2].textContent=n; box.append(d);
+  }
+}
+
+function renderLegend(){
+  const {R}=state, box=document.getElementById('legend'); clear(box);
+  R.order.forEach(id=>{
+    const D=R.drivers[id];
+    const b=document.createElement('button'); b.className='chip'+(D.posText==='R'||D.pos>0&&D.lapsDone<R.nLaps*0.9?' dnf':'');
+    b.setAttribute('aria-pressed', String(state.focus===id));
+    const i=document.createElement('i'); i.style.background=teamColor(D.team);
+    b.append(i, document.createTextNode(D.code));
+    b.title=`${pretty(id)}, ${D.teamName}. Grid ${D.grid||'pit lane'}, finish ${D.posText}. ${D.status}`;
+    b.onclick=()=>{ state.focus = state.focus===id? null : id; if(state.focus){ state.a=id; document.getElementById('drvA').value=id; } renderLegend(); renderTrace(); renderPace(); };
+    box.append(b);
+  });
+}
+
+function renderTrace(){
+  if(!state.R) return;
+  const {R}=state, svg=document.getElementById('trace'); clear(svg);
+  const W=1000, H=520, m={l:34,r:56,t:12,b:34};
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const n=R.order.length, N=R.nLaps;
+  const x=l=> m.l + (W-m.l-m.r)*l/N;
+  const y=p=> m.t + (H-m.t-m.b)*(p-1)/(n-1);
+  const grid=css('--grid'), sub=css('--sub');
+  for(let p=1;p<=n;p++) svg.append(el('line',{x1:m.l,x2:W-m.r,y1:y(p),y2:y(p),stroke:grid,'stroke-width':1}));
+  for(let p=1;p<=n;p+=1) if(p===1||p%5===0||p===n) svg.append(el('text',{x:m.l-8,y:y(p)+4,'text-anchor':'end','font-size':11,fill:sub},[String(p)]));
+  const step = N>60? 10 : 5;
+  for(let l=0;l<=N;l+=step) svg.append(el('text',{x:x(l),y:H-12,'text-anchor':'middle','font-size':11,fill:sub},[String(l)]));
+  svg.append(el('text',{x:(W-m.r+m.l)/2,y:H,'text-anchor':'middle','font-size':11,fill:sub},['Lap']));
+  // safety car shading
+  R.sc.forEach((f,i)=>{ if(f) svg.append(el('rect',{x:x(i),width:x(i+1)-x(i),y:m.t,height:H-m.t-m.b,fill:sub,opacity:.12})); });
+  const f=state.focus;
+  const teamSeen={};
+  const draw = id=>{
+    const D=R.drivers[id], col=teamColor(D.team);
+    teamSeen[D.team]=(teamSeen[D.team]||0)+1; const second = teamSeen[D.team]>1;
+    const pts=[]; pts.push([0, D.grid>0? D.grid : n]);
+    for(let i=0;i<N;i++){ if(D.lp[i]!=null) pts.push([i+1, D.lp[i]]); }
+    const dim = f && f!==id;
+    const path = pts.map((p,i)=>(i? 'L':'M')+x(p[0]).toFixed(1)+' '+y(Math.min(p[1],n)).toFixed(1)).join(' ');
+    const g=el('g',{opacity: dim? .18:1, style:'cursor:pointer'});
+    g.append(el('path',{d:path,fill:'none',stroke:col,'stroke-width': f===id? 3.6:2,'stroke-dasharray': (second && f!==id)? '5 3':null,'stroke-linejoin':'round'}));
+    for(const p of D.pits){ const pp=D.lp[p.lap-1]; if(pp!=null) g.append(el('circle',{cx:x(p.lap),cy:y(Math.min(pp,n)),r:f===id?4.6:3.4,fill:'var(--card)',stroke:col,'stroke-width':2},[el('title',{},[`${D.code} stop ${p.stop}, lap ${p.lap}, ${fmtT(p.dur)} in pit lane`])])); }
+    const last=pts[pts.length-1];
+    g.append(el('text',{x:x(last[0])+6,y:y(Math.min(last[1],n))+4,'font-size':10.5,fill:col,'font-weight':600},[D.code]));
+    g.addEventListener('click',()=>{ state.focus = state.focus===id? null:id; if(state.focus){ state.a=id; document.getElementById('drvA').value=id; } renderLegend(); renderTrace(); renderPace(); });
+    g.append(el('title',{},[`${pretty(id)} (${D.teamName}). Grid ${D.grid||'pit lane'}, finish ${D.posText}`]));
+    svg.append(g);
+  };
+  R.order.filter(id=>id!==f).forEach(draw); if(f) draw(f);
+}
+
+function renderBattles(){
+  const {R,bat}=state, box=document.getElementById('battles'); clear(box);
+  const only=document.getElementById('onlyClean').checked;
+  const list = bat.filter(b=>!only||b.conf!=='low');
+  if(!list.length){ box.innerHTML='<p class="sub">No clear battles found in this race with the current filter.</p>'; return; }
+  for(const b of list){
+    const C=R.drivers[b.chaser], F=R.drivers[b.leader];
+    const row=document.createElement('div'); row.className='battle';
+    const badge=document.createElement('span'); badge.className='badge';
+    let label;
+    if(b.kind==='undercut'){ label=b.chaserWins? 'Undercut worked':'Undercut failed'; badge.classList.add(b.chaserWins?'good':'bad'); }
+    else { label=b.chaserWins? 'Overcut worked':'Leader held position'; badge.classList.add(b.chaserWins?'good':'mid'); }
+    badge.textContent=label;
+    const left=document.createElement('div'); left.append(badge);
+    const t=document.createElement('div');
+    const first=R.drivers[b.firstStopper], secondD = b.firstStopper===b.chaser? F:C;
+    t.innerHTML='<div class="bt"></div><div class="bm"></div>';
+    t.children[0].textContent = `Lap ${b.firstLap}: ${first.code} stops, ${secondD.code} follows on lap ${b.secondLap}`;
+    const ahead = b.chaserWins? `${C.code} ahead of ${F.code}` : `${F.code} still ahead of ${C.code}`;
+    t.children[1].textContent =
+      `Before: ${C.code} P${b.posBefore.c}, ${fmtG(b.gap0)} behind ${F.code} (P${b.posBefore.f}). `+
+      `Two laps after both stopped (lap ${b.evalLap}): ${ahead}, gap ${fmtG(b.gapE!=null? Math.abs(b.gapE):null)}. `+
+      `Pit lane time ${first.code} ${fmtT(b.durFirst)}, ${secondD.code} ${fmtT(b.durSecond)}. `+
+      (b.sc? 'A safety car or slow period was likely during this battle, so treat the result with care.' : (b.conf==='high'? 'Clean battle.':'Gap was wider than 10 s.'));
+    row.append(left,t); box.append(row);
+  }
+}
+
+function renderDrivers(){
+  const {R}=state;
+  for(const [id,withNone] of [['drvA',false],['drvB',true]]){
+    const sel=document.getElementById(id); clear(sel);
+    if(withNone){ const o=document.createElement('option'); o.value=''; o.textContent='Compare with: nobody'; sel.append(o); }
+    R.order.forEach(d=>{ const o=document.createElement('option'); o.value=d; o.textContent=`${R.drivers[d].code}  ${pretty(d)}`; sel.append(o); });
+  }
+  document.getElementById('drvA').value=state.a; document.getElementById('drvB').value=state.b;
+}
+
+function renderPace(){
+  if(!state.R) return;
+  const {R}=state, svg=document.getElementById('pace'); clear(svg);
+  const W=1000,H=360,m={l:48,r:16,t:12,b:34};
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const ids=[state.a].concat(state.b? [state.b]:[]).filter(Boolean);
+  if(!ids.length) return;
+  const N=R.nLaps, sub=css('--sub'), grid=css('--grid');
+  const cleanAll=[]; ids.forEach(id=>stints(R,id).forEach(s=>s.clean.forEach(c=>cleanAll.push(c[1]))));
+  if(!cleanAll.length) return;
+  const lo=Math.min(...cleanAll)-0.4, hi=Math.max(...cleanAll)+0.8;
+  const x=l=> m.l+(W-m.l-m.r)*(l-1)/(N-1||1);
+  const y=t=> m.t+(H-m.t-m.b)*(1-(Math.min(Math.max(t,lo),hi)-lo)/((hi-lo)||1));
+  const ticks=5;
+  for(let i=0;i<=ticks;i++){ const v=lo+(hi-lo)*i/ticks; svg.append(el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:grid})); svg.append(el('text',{x:m.l-6,y:y(v)+4,'text-anchor':'end','font-size':11,fill:sub},[v.toFixed(1)])); }
+  const step=N>60?10:5; for(let l=step;l<=N;l+=step) svg.append(el('text',{x:x(l),y:H-12,'text-anchor':'middle','font-size':11,fill:sub},[String(l)]));
+  svg.append(el('text',{x:(W+m.l-m.r)/2,y:H,'text-anchor':'middle','font-size':11,fill:sub},['Lap  (lap time in seconds)']));
+  const lw=(W-m.l-m.r)/(N-1||1); R.sc.forEach((f,i)=>{ if(f) svg.append(el('rect',{x:x(i+1)-lw/2,width:lw,y:m.t,height:H-m.t-m.b,fill:sub,opacity:.14})); });
+  ids.forEach((id,k)=>{
+    const D=R.drivers[id], col= k===0? teamColor(D.team) : (teamColor(D.team)===teamColor(R.drivers[ids[0]].team)? '#8e8e93' : teamColor(D.team));
+    for(const p of D.pits) svg.append(el('line',{x1:x(p.lap),x2:x(p.lap),y1:m.t,y2:H-m.b,stroke:col,'stroke-dasharray':'3 4',opacity:.6}));
+    const st=stints(R,id);
+    const cleanSet=new Set(); st.forEach(s=>s.clean.forEach(c=>cleanSet.add(c[0])));
+    D.lt.forEach((t,i)=>{ if(t==null||i===0) return; const s=t/1000; const isClean=cleanSet.has(i+1);
+      svg.append(el('circle',{cx:x(i+1),cy:y(s),r:isClean?3:2.2,fill:isClean?col:'none',stroke:col,'stroke-width':1,opacity:isClean?.9:.4},[el('title',{},[`${D.code} lap ${i+1}: ${fmtT(t)}${isClean?'':' (not used in trend)'}`])])); });
+    st.forEach(s=>{ if(!s.fit) return; const a=s.clean[0][0], b=s.clean[s.clean.length-1][0];
+      svg.append(el('line',{x1:x(a),x2:x(b),y1:y(s.fit.icpt+s.fit.slope*a),y2:y(s.fit.icpt+s.fit.slope*b),stroke:col,'stroke-width':3,'stroke-linecap':'round'})); });
+  });
+  // table
+  const tb=document.getElementById('stintTable'); clear(tb);
+  const head=tb.createTHead().insertRow(); ['Driver','Stint','Laps','Clean laps used','Average lap','Trend, s per lap','Adjusted for fuel*'].forEach(h=>{ const th=document.createElement('th'); th.textContent=h; head.append(th); });
+  const body=tb.createTBody();
+  ids.forEach(id=>{ const D=R.drivers[id]; stints(R,id).forEach(s=>{
+    const r=body.insertRow(); const cells=[D.code, s.index, `${s.from}–${s.to} (${s.laps})`, s.clean.length, s.avg!=null? s.avg.toFixed(2)+' s':'–',
+      s.fit? (s.fit.slope>=0?'+':'')+s.fit.slope.toFixed(3) : 'too few laps', s.fit? ((s.fit.slope+FUEL_ALLOW)>=0?'+':'')+(s.fit.slope+FUEL_ALLOW).toFixed(3) : '–'];
+    cells.forEach(c=>{ const td=r.insertCell(); td.textContent=c; });
+  }); });
+  const cap=tb.createTFoot().insertRow(); const td=cap.insertCell(); td.colSpan=7; td.style.textAlign='left'; td.style.whiteSpace='normal'; td.style.color=sub; td.style.fontSize='12.5px';
+  td.textContent='* Adds back an assumed 0.03 s per lap for fuel burn. The assumption is not measured.';
+}
+
+/* ---------- season tab ---------- */
+function renderSeason(){
+  const list = races.filter(r=>r.season===state.season);
+  const teams = {};
+  const wear = [];
+  for(const race of list){
+    const {R,bat}=load(race);
+    const slopes=[];
+    for(const id of R.order){
+      const D=R.drivers[id];
+      const T = teams[D.team] = teams[D.team] || { name:D.teamName, id:D.team, races:new Set(), stops:0, cars:0, firstStops:[], durs:[], ut:0, utw:0, oc:0, ocw:0, held:0 };
+      T.races.add(race.round); T.cars++; T.stops+=D.pits.length;
+      if(D.pits.length) T.firstStops.push(D.pits[0].lap);
+      D.pits.forEach(p=>{ if(p.dur!=null && p.dur<60000) T.durs.push(p.dur); });
+      stints(R,id).forEach(s=>{ if(s.fit) slopes.push(s.fit.slope); });
+    }
+    for(const b of bat){ if(b.conf==='low') continue;
+      const C=teams[R.drivers[b.chaser].team], F=teams[R.drivers[b.leader].team];
+      if(b.kind==='undercut'){ C.ut++; if(b.chaserWins) C.utw++; else F.held++; }
+      else { C.oc++; if(b.chaserWins) C.ocw++; else F.held++; }
+    }
+    wear.push({round:race.round, name:race.name, v: median(slopes), n:slopes.length});
+  }
+  document.getElementById('seasonSub').textContent =
+    `${state.season}, ${list.length} races. Battles hit by a likely safety car are left out. Small numbers move a lot from one race to the next.`;
+  const tb=document.getElementById('teamTable'); clear(tb);
+  const head=tb.createTHead().insertRow();
+  ['Team','Avg stops per car','Median first stop (lap)','Median pit lane time','Undercuts won','Overcuts won','Times held position'].forEach(h=>{ const th=document.createElement('th'); th.textContent=h; head.append(th); });
+  const body=tb.createTBody();
+  Object.values(teams).sort((a,b)=>b.ut-a.ut||a.name.localeCompare(b.name)).forEach(T=>{
+    const r=body.insertRow();
+    const c0=r.insertCell(); const dot=document.createElement('span'); dot.style.cssText=`display:inline-block;width:10px;height:10px;border-radius:50%;background:${teamColor(T.id)};margin-right:8px`; c0.append(dot, document.createTextNode(T.name));
+    [ (T.stops/T.cars).toFixed(2), median(T.firstStops)!=null? String(median(T.firstStops)):'–', median(T.durs)!=null? (median(T.durs)/1000).toFixed(2)+' s':'–',
+      T.ut? `${T.utw} of ${T.ut}`:'–', T.oc? `${T.ocw} of ${T.oc}`:'–', String(T.held) ].forEach(v=>{ r.insertCell().textContent=v; });
+  });
+  // wear bars
+  const svg=document.getElementById('wearBars'); clear(svg);
+  const W=1000,H=300,m={l:44,r:10,t:10,b:70};
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const vals=wear.filter(w=>w.v!=null); if(!vals.length) return;
+  const mx=Math.max(0.01,...vals.map(v=>Math.abs(v.v))), sub=css('--sub'), grid=css('--grid');
+  const zero=m.t+(H-m.t-m.b)/2, k=(H-m.t-m.b)/2/mx, bw=(W-m.l-m.r)/wear.length;
+  svg.append(el('line',{x1:m.l,x2:W-m.r,y1:zero,y2:zero,stroke:sub}));
+  [-mx,-mx/2,mx/2,mx].forEach(v=>{ svg.append(el('line',{x1:m.l,x2:W-m.r,y1:zero-v*k,y2:zero-v*k,stroke:grid})); svg.append(el('text',{x:m.l-6,y:zero-v*k+4,'text-anchor':'end','font-size':10.5,fill:sub},[(v>=0?'+':'')+v.toFixed(2)])); });
+  wear.forEach((w,i)=>{
+    const cx=m.l+bw*i+bw/2;
+    if(w.v!=null) svg.append(el('rect',{x:cx-bw*0.32,width:bw*0.64,y:Math.min(zero,zero-w.v*k),height:Math.max(1,Math.abs(w.v*k)),rx:3,fill:'var(--accent)',opacity:.85},[el('title',{},[`${w.name}: ${(w.v>=0?'+':'')+w.v.toFixed(3)} s per lap (${w.n} stints)`])]));
+    const t=el('text',{transform:`translate(${cx},${H-m.b+10}) rotate(-50)`,'text-anchor':'end','font-size':10.5,fill:sub},[w.name.replace(' Grand Prix','')]);
+    svg.append(t);
+  });
+}
+
+init();
+</script>
+</body>
+</html>
